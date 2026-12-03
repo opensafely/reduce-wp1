@@ -22,7 +22,7 @@ wp1_main <- read_csv(here::here("output","wp1","wp1_main.csv"), show_col_types =
 
   # Convert categorical columns to factors
   mutate(
-    mltc = (rowSums(across(c(ckd, t2dm, obese, copd, hypertension, ihd))) >= 2),
+    mltc = (rowSums(across(c(af, ckd, t2dm, obese, copd, hypertension, ihd))) >= 2),
     
     hf_emerg_primary_same_date = coalesce(
       (!is.na(hf_diagnosis_emerg_date) & 
@@ -33,7 +33,7 @@ wp1_main <- read_csv(here::here("output","wp1","wp1_main.csv"), show_col_types =
                   learndis, housebound_1yr, copd, died_during_study,
                   hypertension, obese, smoking, region, imd_quintile,
                   af, ihd, ckd, t2dm, hf_diagnosis_primary, hf_diagnosis_both,
-                  hf_diagnosis_apc, hf_diagnosis_ec, hf_death, 
+                  hf_diagnosis_apc, hf_diagnosis_ec, hf_death, hf_diagnosis_ec,
                   hf_diagnosis_emerg, hf_diagnosis_any, mltc),  
       ~ if (is.logical(.x)) {
           replace_na(.x, FALSE)
@@ -48,8 +48,8 @@ wp1_main <- read_csv(here::here("output","wp1","wp1_main.csv"), show_col_types =
                   migrant, non_english_speaking, smi, substance_abuse_1yr, homeless_1yr,
                   learndis, housebound_1yr, sex, hf_diagnosis_primary, hf_diagnosis_emerg,
                   hf_diagnosis_any, ethnicity_cat, copd, hf_diagnosis_type, hf_diagnosis_both, bmi_cat,
-                  hf_diagnosis_apc, hf_death, smoking, region, imd_quintile,
-                  hypertension, region, obese, imd_quintile,hf_emerg_primary_same_date,
+                  hf_diagnosis_apc, hf_death, smoking, region, imd_quintile, hf_diagnosis_ec, 
+                  hypertension, region, obese, imd_quintile, hf_emerg_primary_same_date,
                   af, ihd, ckd, t2dm, age_group, bmi_missing, mltc), as.factor),
     
     hf_diag_short = case_when(
@@ -64,19 +64,18 @@ cat_vars <- c("sex", "imd_quintile", "rural", "smoking",
               "migrant", "non_english_speaking", "smi", "bmi_cat",
               "substance_abuse_1yr", "homeless_1yr", "ethnicity_cat",
               "copd", "af", "ihd", "ckd", "t2dm", "mltc",
-              "age_group", "learndis", "died_during_study",
+              "age_group", "learndis", "died_during_study", "hf_diagnosis_ec",
               "bmi_missing","hf_diagnosis_emerg","hf_diagnosis_apc", 
               "hf_death","hf_diagnosis_primary","hf_diagnosis_both")
 
-cont_vars <- c("age","bmi")
-
+#cont_vars <- c("age","bmi")
 
 main_table <- create.table(wp1_main)
 write.csv(main_table, here::here("output", "wp1", "tables", "wp1_main_cat.csv"), row.names = FALSE)
 
-main_cont <- create.cont(wp1_main) 
-write.csv(main_cont, here::here("output", "wp1", "tables", "wp1_main_cont.csv"), row.names = FALSE)
-
+# main_cont <- create.cont(wp1_main) 
+# write.csv(main_cont, here::here("output", "wp1", "tables", "wp1_main_cont.csv"), row.names = FALSE)
+#
 # 
 # copd <- wp1_main %>% subset(copd == TRUE)
 # 

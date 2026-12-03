@@ -44,6 +44,19 @@ clean.fn <- function(df, start_date, num_years){
              ),
              right = FALSE
            ),
+                
+           age_10yrs = cut(
+             age,
+             breaks = c(seq(45, 85, by = 10), Inf),
+             labels = c(
+               paste0(
+                 seq(45, 75, by = 5), "-",
+                 seq(49, 84, by = 5)
+               ),
+               "85+"
+             ),
+             right = FALSE
+           ),
            
            ethnicity_primary = as.character(ethnicity_primary),
            

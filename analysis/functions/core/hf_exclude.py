@@ -12,18 +12,18 @@ def fn(dataset, earliest_date, index_date):
     before_ed_events = filter_ed_events(earliest_date, index_date)
 
     #any evidence of HF, not just diagnosis codes, before index date
-    hf_exclude_primary = last_matching_event_clinical_snomed(
+    hf_exclude_primary = first_matching_event_clinical_snomed(
         before_gp_events, hf_exclude
         ).date
 
     #same but for secondary care
-    hf_exclude_apc = last_matching_event_apc(
+    hf_exclude_apc = first_matching_event_apc(
         before_apc_events,
         hf_icd10, 
         only_prim_diagnoses=False
         ).admission_date
 
-    hf_exclude_ec = last_matching_event_ec(
+    hf_exclude_ec = first_matching_event_ec(
         before_ed_events, hf_ecds
         ).arrival_date
 

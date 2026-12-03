@@ -20,9 +20,9 @@ clean.fn <- function(df, start_date, num_years){
                       "substance_abuse_1yr","homeless_1yr","housebound_1yr",
                       "obesity")), ~ replace_na(.x, FALSE))
     ) %>%
-    filter(followup_end_date >= start_date &
-            (is.na(hf_exclude_date) | hf_exclude_date >= start_date) &
-            (is.na(death_date) | death_date >= start_date )) %>%
+    filter(followup_end_date > start_date &
+            (is.na(hf_exclude_date) | hf_exclude_date > start_date) &
+            (is.na(death_date) | death_date > start_date )) %>%
     mutate( 
            age_group = case_when(
              45<=age & age<55 ~ "45-54 years",
@@ -41,6 +41,19 @@ clean.fn <- function(df, start_date, num_years){
                  seq(4, 89, by = 5)
                ),
                "90+"
+             ),
+             right = FALSE
+           ),
+                
+           age_10yrs = cut(
+             age,
+             breaks = c(seq(45, 85, by = 10), Inf),
+             labels = c(
+               paste0(
+                 seq(45, 75, by = 5), "-",
+                 seq(49, 84, by = 5)
+               ),
+               "85+"
              ),
              right = FALSE
            ),

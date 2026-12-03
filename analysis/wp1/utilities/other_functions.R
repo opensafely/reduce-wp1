@@ -19,8 +19,8 @@ merge.fn <- function(year) {
       relationship = "one-to-one") %>%
     mutate(start_date = as.Date(paste0(year, "-02-01"))) %>%
     filter(
-      (is.na(death_date) | (death_date >= start_date)) &
-      (is.na(hf_exclude_date) | (hf_exclude_date >= start_date))
+      (is.na(death_date) | (death_date > start_date)) &
+      (is.na(hf_exclude_date) | (hf_exclude_date > start_date))
        )%>%
     mutate(t2dm = coalesce(first_t2dm_date < start_date, FALSE),
       copd = coalesce(first_copd_date < start_date, FALSE),

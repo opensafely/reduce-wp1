@@ -208,4 +208,5 @@ actions:
     needs: [wp1_processing_main]
     outputs:
       moderately_sensitive:
-        csv: output/wp1/wp1_combinations.csv
+        csv: output/wp1/wp1_comb*.csv
+      

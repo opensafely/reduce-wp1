@@ -37,7 +37,7 @@ for (yr in years) {
   ts_eth <- summarise_hf(df, ethnicity_cat) %>%
     mutate(subgroup = "By ethnicity")
   
-  ts_eth_stand <- summarise_hf(df, ethnicity_cat, age_10yrsss, sex) %>%
+  ts_eth_stand <- summarise_hf(df, ethnicity_cat, age_10yrs, sex) %>%
     mutate(subgroup = "By ethnicity - age/sex std")
   
   ts_imd <- summarise_hf(df, imd_quintile) %>%

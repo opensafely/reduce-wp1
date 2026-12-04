@@ -15,7 +15,6 @@ source(here::here("analysis", "wp1", "utilities", "other_functions.R"))
 
 years <- 2019:2025
 
-
 wp1_ts_list <- list()
 
 for (yr in years) {
@@ -79,7 +78,7 @@ write.csv(wp1_timeseries, here::here("output", "wp1", "wp1_timeseries.csv"), row
 
 # Example plot
 a <- ggplot(filter(wp1_timeseries, subgroup == "By age and sex")) +
-  geom_line(aes(x = year, y = hf_emerg_rate, colour = sex)) +
+  geom_line(aes(x = year, y = hf_emerg_pyear, colour = sex)) +
   facet_wrap(~age_10yrs, scale = "free_y") +
   scale_colour_viridis_d() +
   #scale_y_continuous(limits = c(0, 35000)) +
@@ -92,7 +91,7 @@ a <- ggplot(filter(wp1_timeseries, subgroup == "By age and sex")) +
 
 
 b <- ggplot(filter(wp1_timeseries, subgroup == "By age and sex")) +
-  geom_line(aes(x = year, y = hf_primary_rate, colour = sex)) +
+  geom_line(aes(x = year, y = hf_primary_pyear, colour = sex)) +
   facet_wrap(~age_10yrs, scale = "free_y") +
   scale_colour_viridis_d() +
   #scale_y_continuous(limits = c(0, 35000)) +

@@ -18,6 +18,9 @@ merge.fn <- function(year) {
       by = "patient_id",
       relationship = "one-to-one") %>%
     mutate(start_date = as.Date(paste0(year, "-02-01"))) %>%
+
+    # remove people who died before start of cohort, or
+    # with history of HF
     filter(
       (is.na(death_date) | (death_date > start_date)) &
       (is.na(hf_exclude_date) | (hf_exclude_date > start_date))
@@ -66,16 +69,18 @@ summarise_hf <- function(data, ...) {
       hf_primary = rounding(sum(hf_diagnosis_primary  == TRUE, na.rm = TRUE)),
       hf_any     = rounding(sum(hf_diagnosis_any      == TRUE, na.rm = TRUE)),
       hf_ae      = rounding(sum(hf_diagnosis_ec       == TRUE, na.rm = TRUE)),
+      hf_hosp    = rounding(sum(hf_diagnosis_apc      == TRUE, na.rm = TRUE)),
       hf_death   = rounding(sum(hf_death              == TRUE, na.rm = TRUE)),
       pop        = rounding(n()),
-      pdays  = rounding(sum(person_days)),
+      pyears  = rounding(sum(person_years)),
       .groups    = "drop"
     ) %>%
-    select(year, !!!group_vars, hf_emerg, hf_primary, hf_any, pop, pdays) %>%
+    select(year, !!!group_vars, hf_emerg, hf_primary, hf_any, hf_ae, hf_hosp, hf_death, pop, pyears) %>%
     mutate(
-      hf_emerg_rate   = hf_emerg   / pop * 100000,
-      hf_primary_rate = hf_primary / pop * 100000,
-      hf_any_rate = hf_any / pop * 100000
+      hf_emerg_pyear   = hf_emerg   / pyears * 1000,
+      hf_primary_pyear = hf_primary / pyears * 1000,
+      hf_any_pyear = hf_any / pyears * 1000,
+      hf_hosp_pyear = hf_hosp / pyears * 1000,
     )
 }
 
@@ -90,7 +95,7 @@ create.table <- function(df) {
     )
 
   # Person days by characteristic
-  pdays <- df %>%
+  pyears <- df %>%
     pivot_longer(
       all_of(cat_vars),
       names_to = "variable",
@@ -98,7 +103,7 @@ create.table <- function(df) {
     ) %>%
     group_by(variable, value) %>%
     summarise(
-      pdays = rounding(sum(person_days, na.rm = TRUE)),
+      pyears = rounding(sum(person_years, na.rm = TRUE)),
       .groups = "drop"
     )
 
@@ -124,7 +129,7 @@ create.table <- function(df) {
       names_glue = "{hf_diag_short}_{.value}"
     ) %>%
     left_join(
-      pdays,
+      pyears,
       by = c("variable", "value")
     )
 

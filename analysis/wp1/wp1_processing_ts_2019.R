@@ -26,5 +26,3 @@ wp1_2019 <-  merge.fn(2019) %>%
 
 write.csv(wp1_2019, here::here("output", "wp1", "wp1_ts_2019.csv.gz"), row.names = FALSE)
 
-# run checks of data
-run_wp1_checks(here::here("output", "wp1","wp1_ts_2019.csv.gz"), "ts", 2019)

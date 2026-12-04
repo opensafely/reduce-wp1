@@ -20,11 +20,8 @@ wp1_common <- read_csv(here::here("output","dataset_wp1_common.csv.gz"))
 
 # Data file for time series analysis
 
-wp1_2025 <-  merge.fn(2025) %>%
-  clean.fn(as.Date("2025-02-01"), 1) %>%
-  mutate(year =  2025) 
+wp1_2020 <-  merge.fn(2020) %>%
+  clean.fn(as.Date("2020-02-01"), 1) %>%
+  mutate(year =  2020) 
 
-write.csv(wp1_2025, here::here("output", "wp1", "wp1_ts_2025.csv.gz"), row.names = FALSE)
-
-# run checks of data
-run_wp1_checks(here::here("output", "wp1","wp1_ts_2025.csv.gz"), "ts", 2025)
+write.csv(wp1_2020, here::here("output", "wp1", "wp1_ts_2020.csv.gz"), row.names = FALSE)

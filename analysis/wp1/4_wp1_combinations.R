@@ -91,7 +91,7 @@ combos_emerg_f <- for_combos %>%
   filter(sex == "female") %>%
   group_by(age_group,  across(all_of(factors))) %>%
   summarise(pop = rounding(n()),
-            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
             numerator = rounding(sum(hf_diag_short == "emerg", na.rm = TRUE)),
             .groups = "drop") %>% 
   filter(numerator > 100) %>%
@@ -104,7 +104,7 @@ combos_emerg_f <- for_combos %>%
   ) %>%
   ungroup() %>%
   mutate(
-  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_ptime = numerator / pyears * 1000,
   rate_per_1000 = numerator / pop * 1000
   ) 
   
@@ -112,7 +112,7 @@ combos_emerg_m <- for_combos %>%
   filter(sex == "male") %>%
   group_by(age_group, sex, across(all_of(factors))) %>%
   summarise(pop = rounding(n()),
-            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
             numerator = rounding(sum(hf_diag_short == "emerg", na.rm = TRUE)),
             .groups = "drop") %>% 
   filter(numerator > 100) %>%
@@ -125,7 +125,7 @@ combos_emerg_m <- for_combos %>%
   ) %>%
   ungroup() %>%
   mutate(
-  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_ptime = numerator / pyears * 1000,
   rate_per_1000 = numerator / pop * 1000
   ) 
 
@@ -133,7 +133,7 @@ combos_prim_f <- for_combos %>%
   filter(sex == "female") %>%
   group_by(age_group, sex, across(all_of(factors))) %>%
   summarise(pop = rounding(n()),
-            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
             numerator = rounding(sum(hf_diag_short == "prim", na.rm = TRUE)),
             .groups = "drop") %>% 
   filter(numerator > 100) %>%
@@ -146,7 +146,7 @@ combos_prim_f <- for_combos %>%
   ) %>%
   ungroup() %>%
   mutate(
-  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_ptime = numerator / pyears * 1000,
   rate_per_1000 = numerator / pop * 1000
   ) 
 
@@ -154,7 +154,7 @@ combos_prim_m <- for_combos %>%
   filter(sex == "male") %>%
   group_by(age_group, sex, across(all_of(factors))) %>%
   summarise(pop = rounding(n()),
-            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
             numerator = rounding(sum(hf_diag_short == "prim", na.rm = TRUE)),
             .groups = "drop") %>% 
   filter(numerator > 100) %>%
@@ -167,7 +167,7 @@ combos_prim_m <- for_combos %>%
   ) %>%
   ungroup() %>%
   mutate(
-  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_ptime = numerator / pyears * 1000,
   rate_per_1000 = numerator / pop * 1000
   ) 
 

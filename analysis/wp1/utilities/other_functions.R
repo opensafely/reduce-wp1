@@ -68,10 +68,10 @@ summarise_hf <- function(data, ...) {
       hf_ae      = rounding(sum(hf_diagnosis_ec       == TRUE, na.rm = TRUE)),
       hf_death   = rounding(sum(hf_death              == TRUE, na.rm = TRUE)),
       pop        = rounding(n()),
-      pdays  = rounding(sum(person_days)),
+      pyears  = rounding(sum(person_years)),
       .groups    = "drop"
     ) %>%
-    select(year, !!!group_vars, hf_emerg, hf_primary, hf_any, pop, pdays) %>%
+    select(year, !!!group_vars, hf_emerg, hf_primary, hf_any, pop, pyears) %>%
     mutate(
       hf_emerg_rate   = hf_emerg   / pop * 100000,
       hf_primary_rate = hf_primary / pop * 100000,
@@ -90,7 +90,7 @@ create.table <- function(df) {
     )
 
   # Person days by characteristic
-  pdays <- df %>%
+  pyears <- df %>%
     pivot_longer(
       all_of(cat_vars),
       names_to = "variable",
@@ -98,7 +98,7 @@ create.table <- function(df) {
     ) %>%
     group_by(variable, value) %>%
     summarise(
-      pdays = rounding(sum(person_days, na.rm = TRUE)),
+      pyears = rounding(sum(person_years, na.rm = TRUE)),
       .groups = "drop"
     )
 
@@ -124,7 +124,7 @@ create.table <- function(df) {
       names_glue = "{hf_diag_short}_{.value}"
     ) %>%
     left_join(
-      pdays,
+      pyears,
       by = c("variable", "value")
     )
 

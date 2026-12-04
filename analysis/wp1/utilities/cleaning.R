@@ -69,7 +69,7 @@ clean.fn <- function(df, start_date, num_years){
              .default = NA_character_
            ),
 
-           person_days = as.numeric(as.Date(followup_end_date) - as.Date(start_date)),
+           person_years = as.numeric((as.Date(followup_end_date) - as.Date(start_date)) / 365.25),
 
            bmi = as.numeric(ifelse(bmi_value < 60, bmi_value, NA)),
            bmi_missing = ifelse(is.na(bmi), "Yes", "No"),

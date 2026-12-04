@@ -73,27 +73,49 @@ for_combos <- wp1_main %>%
          mltc = (rowSums(across(c(ckd, t2dm, bmi_obese, copd, hypertension, ihd))) >= 2)
          
          )
-         
 #copd <- for_combos %>% subset(copd == TRUE)
 
 factors <- c("imd_lowest", 
              "rural", 
              "non_english_speaking", 
              "male",
+             "migrant",
+             "smi","substance_abuse_1yr",
+             "learndis",
              "hypertension", 
              "af", "ihd", "ckd", "t2dm", "copd",
-             "age_older", 
              "eth_nonwhite", 
-             "bmi_obese", 
-             "mltc")
+             "bmi_obese")
 
-combos <- for_combos %>%
-  group_by(across(all_of(factors))) %>%
+combos_emerg_f <- for_combos %>%
+  filter(sex == "female") %>%
+  group_by(age_group,  across(all_of(factors))) %>%
   summarise(pop = rounding(n()),
             pdays =  rounding(sum(person_days, na.rm = TRUE)), 
             numerator = rounding(sum(hf_diag_short == "emerg", na.rm = TRUE)),
             .groups = "drop") %>% 
-  #filter(numerator > 100) %>%
+  filter(numerator > 100) %>%
+  rowwise() %>%
+  mutate(
+    factor_names = paste(
+      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
+      collapse = ", "
+    )
+  ) %>%
+  ungroup() %>%
+  mutate(
+  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_per_1000 = numerator / pop * 1000
+  ) 
+  
+combos_emerg_m <- for_combos %>%
+  filter(sex == "male") %>%
+  group_by(age_group, sex, across(all_of(factors))) %>%
+  summarise(pop = rounding(n()),
+            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            numerator = rounding(sum(hf_diag_short == "emerg", na.rm = TRUE)),
+            .groups = "drop") %>% 
+  filter(numerator > 100) %>%
   rowwise() %>%
   mutate(
     factor_names = paste(
@@ -107,5 +129,50 @@ combos <- for_combos %>%
   rate_per_1000 = numerator / pop * 1000
   ) 
 
-write.csv(combos, here::here("output", "wp1", "wp1_combinations.csv"), row.names = FALSE)
+combos_prim_f <- for_combos %>%
+  filter(sex == "female") %>%
+  group_by(age_group, sex, across(all_of(factors))) %>%
+  summarise(pop = rounding(n()),
+            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            numerator = rounding(sum(hf_diag_short == "prim", na.rm = TRUE)),
+            .groups = "drop") %>% 
+  filter(numerator > 100) %>%
+  rowwise() %>%
+  mutate(
+    factor_names = paste(
+      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
+      collapse = ", "
+    )
+  ) %>%
+  ungroup() %>%
+  mutate(
+  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_per_1000 = numerator / pop * 1000
+  ) 
+
+combos_prim_m <- for_combos %>%
+  filter(sex == "male") %>%
+  group_by(age_group, sex, across(all_of(factors))) %>%
+  summarise(pop = rounding(n()),
+            pdays =  rounding(sum(person_days, na.rm = TRUE)), 
+            numerator = rounding(sum(hf_diag_short == "prim", na.rm = TRUE)),
+            .groups = "drop") %>% 
+  filter(numerator > 100) %>%
+  rowwise() %>%
+  mutate(
+    factor_names = paste(
+      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
+      collapse = ", "
+    )
+  ) %>%
+  ungroup() %>%
+  mutate(
+  rate_ptime = numerator / (pdays / 365.25) * 1000,
+  rate_per_1000 = numerator / pop * 1000
+  ) 
+
+write.csv(combos_emerg_f, here::here("output", "wp1", "wp1_combos_emerg_f.csv"), row.names = FALSE)
+write.csv(combos_prim_f, here::here("output", "wp1", "wp1_combos_prim_f.csv"), row.names = FALSE)
+write.csv(combos_emerg_m, here::here("output", "wp1", "wp1_combos_emerg_m.csv"), row.names = FALSE)
+write.csv(combos_prim_m, here::here("output", "wp1", "wp1_combos_prim_m.csv"), row.names = FALSE)
 

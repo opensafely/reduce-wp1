@@ -50,8 +50,8 @@ clean.fn <- function(df, start_date, num_years){
              breaks = c(seq(45, 85, by = 10), Inf),
              labels = c(
                paste0(
-                 seq(45, 75, by = 5), "-",
-                 seq(49, 84, by = 5)
+                 seq(45, 75, by = 10), "-",
+                 seq(49, 84, by = 10)
                ),
                "85+"
              ),

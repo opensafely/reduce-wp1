@@ -82,7 +82,7 @@ clean.fn <- function(df, start_date, num_years){
                .default = "Missing"
              ),
            obese = coalesce((bmi_cat == "Obese" | obesity == TRUE), FALSE),
-           rural = coalesce(rural_urban >=5 & !is.na(rural_urban), FALSE),
+           rural = coalesce(rural_urban >= 5 & !is.na(rural_urban), FALSE),
 
            # outcomes
            died_during_study = coalesce(

@@ -50,7 +50,8 @@ wp1_main <- read_csv(here::here("output","wp1","wp1_main.csv"), show_col_types =
                   hf_diagnosis_any, ethnicity_cat, copd, hf_diagnosis_type, hf_diagnosis_both, bmi_cat,
                   hf_diagnosis_apc, hf_death, smoking, region, imd_quintile, hf_diagnosis_ec, 
                   hypertension, region, obese, imd_quintile, hf_emerg_primary_same_date,
-                  af, ihd, ckd, t2dm, age_group, bmi_missing, mltc), as.factor),
+                  af, ihd, ckd, t2dm, age_group, bmi_missing, mltc, housebound_1yr,
+                  carehome_at_index, household), as.factor),
     
     hf_diag_short = case_when(
       hf_diagnosis_emerg == TRUE ~ "emerg",
@@ -66,35 +67,9 @@ cat_vars <- c("sex", "imd_quintile", "rural", "smoking",
               "copd", "af", "ihd", "ckd", "t2dm", "mltc",
               "age_group", "learndis", "died_during_study", "hf_diagnosis_ec",
               "bmi_missing","hf_diagnosis_emerg","hf_diagnosis_apc", 
-              "hf_death","hf_diagnosis_primary","hf_diagnosis_both")
-
-#cont_vars <- c("age","bmi")
+              "hf_death","hf_diagnosis_primary","hf_diagnosis_both",
+              "household", "carehome_at_index", "housebound_1yr")
 
 main_table <- create.table(wp1_main)
-write.csv(main_table, here::here("output", "wp1", "tables", "wp1_main_cat.csv"), row.names = FALSE)
 
-# main_cont <- create.cont(wp1_main) 
-# write.csv(main_cont, here::here("output", "wp1", "tables", "wp1_main_cont.csv"), row.names = FALSE)
-#
-# 
-# copd <- wp1_main %>% subset(copd == TRUE)
-# 
-# create.table(copd) %>%
-#   write.csv(here::here("output", "wp1", "tables", "wp1_copd_cat.csv"), row.names = FALSE)
-# create.cont(copd) %>%
-#   write.csv(here::here("output", "wp1", "tables", "wp1_copd_cont.csv"), row.names = FALSE)
-# 
-# imd_lowest <- wp1_main %>% subset(imd_quintile == "1 (most deprived)")
-# 
-# create.table(imd_lowest) %>%
-#   write.csv(here::here("output", "wp1", "tables", "wp1_imd_cat.csv"), row.names = FALSE)
-# create.cont(imd_lowest) %>%
-#   write.csv(here::here("output", "wp1", "tables", "wp1_imd_cont.csv"), row.names = FALSE)
-# 
-# mltc <- wp1_main %>% subset(mltc == TRUE)
-# 
-# create.table(mltc) %>%
-#   write.csv(here::here("output", "wp1", "tables", "wp1_mltc_cat.csv"), row.names = FALSE)
-# create.cont(mltc) %>%
-#   write.csv(here::here("output", "wp1", "tables", "wp1_mltc_cont.csv"), row.names = FALSE)
-# 
+write.csv(main_table, here::here("output", "wp1", "tables", "wp1_main_cat.csv"), row.names = FALSE)

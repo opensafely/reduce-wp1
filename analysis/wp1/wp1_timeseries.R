@@ -27,7 +27,7 @@ for (yr in years) {
   ts_all <- summarise_hf(df) %>%
     mutate(subgroup = "All")
   
-  ts_age <- summarise_hf(df, age_group) %>%
+  ts_age <- summarise_hf(df, age_10yrs) %>%
     mutate(subgroup = "By age")
   
   ts_sex <- summarise_hf(df, sex) %>%
@@ -36,16 +36,16 @@ for (yr in years) {
   ts_eth <- summarise_hf(df, ethnicity_cat) %>%
     mutate(subgroup = "By ethnicity")
   
-  ts_eth_stand <- summarise_hf(df, ethnicity_cat, age_group, sex) %>%
+  ts_eth_stand <- summarise_hf(df, ethnicity_cat, age_10yrs, sex) %>%
     mutate(subgroup = "By ethnicity - age/sex std")
   
   ts_imd <- summarise_hf(df, imd_quintile) %>%
     mutate(subgroup = "By IMD")
   
-  ts_imd_stand <- summarise_hf(df, imd_quintile, age_group, sex) %>%
+  ts_imd_stand <- summarise_hf(df, imd_quintile, age_10yrs, sex) %>%
     mutate(subgroup = "By IMD - age/sex std")
   
-  ts_age_sex <- summarise_hf(df, age_group, sex) %>%
+  ts_age_sex <- summarise_hf(df, age_10yrs, sex) %>%
     mutate(subgroup = "By age and sex")
   
   # Combine summaries for this year
@@ -71,7 +71,7 @@ write.csv(wp1_timeseries, here::here("output", "wp1", "wp1_timeseries.csv"), row
 # Example plot
 a <- ggplot(filter(wp1_timeseries, subgroup == "By age and sex")) +
   geom_line(aes(x = year, y = hf_emerg_pyear, colour = sex)) +
-  facet_wrap(~age_group, scale = "free_y") +
+  facet_wrap(~age_10yrs, scale = "free_y") +
   scale_colour_viridis_d() +
   #scale_y_continuous(limits = c(0, 35000)) +
   xlab("Year") + ylab("Rate per 100,000") +
@@ -84,7 +84,7 @@ a <- ggplot(filter(wp1_timeseries, subgroup == "By age and sex")) +
 
 b <- ggplot(filter(wp1_timeseries, subgroup == "By age and sex")) +
   geom_line(aes(x = year, y = hf_primary_pyear, colour = sex)) +
-  facet_wrap(~age_group, scale = "free_y") +
+  facet_wrap(~age_10yrs, scale = "free_y") +
   scale_colour_viridis_d() +
   #scale_y_continuous(limits = c(0, 35000)) +
   xlab("Year") + ylab("Rate per 100,000") +

@@ -43,9 +43,6 @@ dataset.region = registrations.practice_nuts1_region_name
 
 dataset.define_population(
     registrations.exists_for_patient()
-  #  & full_cohort.exists_for_patient()
     & (patients.age_on(cohort_index_date) >= 45) #remove pts < 45
     & (patients.age_on(cohort_index_date) < 110) #remove pts age 110+
-  #  & ((cohort_index_date < full_cohort.death_date) | (full_cohort.death_date.is_null())) #remove pts who died before start
-  # & ((cohort_index_date < full_cohort.hf_exclude_date) | (full_cohort.hf_exclude_date.is_null())) #remove pts with history of HF
 )

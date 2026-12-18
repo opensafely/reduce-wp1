@@ -1,5 +1,5 @@
 # data cleaning
-clean.fn <- function(df, start_date, num_years){
+clean.prev.fn <- function(df, start_date, num_years){
 
   df %>%
     mutate(
@@ -10,7 +10,39 @@ clean.fn <- function(df, start_date, num_years){
             start_date + years(num_years),
             hf_diagnosis_emerg_date,
             hf_diagnosis_primary_date,
-            as.Date("2025-12-31"), 
+            as.Date("2025-11-30"), 
+            na.rm = TRUE
+            ),
+      start_date = as.Date(start_date),
+      across(ends_with("_date"), as.Date),
+      hf_prevalent = (hf_exclude_date <= start_date)
+    ) %>%
+    filter(followup_end_date > start_date &
+            (is.na(death_date) | death_date > start_date )) %>%
+    mutate( 
+           age_group = case_when(
+             45<=age & age<55 ~ "45-54 years",
+             55<=age & age<65 ~ "55-64 years",
+             65<=age & age<75 ~ "65-74 years",
+             75<=age & age<85 ~ "75-84 years",
+             85<=age ~ ">=85 years"
+           )
+      )
+}
+ 
+
+clean.final.fn <- function(df, start_date, num_years){
+
+  df %>%
+    mutate(
+      followup_end_date = 
+        pmin(
+            death_date, 
+            reg_end_date, 
+            start_date + years(num_years),
+            hf_diagnosis_emerg_date,
+            hf_diagnosis_primary_date,
+            as.Date("2025-11-30"), 
             na.rm = TRUE
             ),
       start_date = as.Date(start_date),
@@ -18,7 +50,7 @@ clean.fn <- function(df, start_date, num_years){
       across(all_of(c("t2dm","copd","af","ihd","ckd","hypertension","carehome_at_index",
                       "migrant","non_english_speaking","learndis","smi",
                       "substance_abuse_1yr","homeless_1yr","housebound_1yr",
-                      "obesity")), ~ replace_na(.x, FALSE))
+                      "obesity","carehome_at_index","housebound_1yr")), ~ replace_na(.x, FALSE))
     ) %>%
     filter(followup_end_date > start_date &
             (is.na(hf_exclude_date) | hf_exclude_date > start_date) &
@@ -83,6 +115,11 @@ clean.fn <- function(df, start_date, num_years){
              ),
            obese = coalesce((bmi_cat == "Obese" | obesity == TRUE), FALSE),
            rural = coalesce(rural_urban >= 5 & !is.na(rural_urban), FALSE),
+           household = case_when(
+            household_size == 1 ~ "Lives alone",
+            household_size > 1 ~ "Doesn't live alone",
+            is.na(household_size) ~ "Missing"
+           ),
 
            # outcomes
            died_during_study = coalesce(
@@ -121,7 +158,7 @@ clean.fn <- function(df, start_date, num_years){
                                    hf_diagnosis_primary_date,
                                    hf_diagnosis_emerg_date,
                                    start_date + years(num_years),
-                                   as.Date("2025-12-31"), 
+                                   as.Date("2025-11-30"), 
                                    na.rm= TRUE)
     ) 
 }

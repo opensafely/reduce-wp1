@@ -17,7 +17,7 @@ source(here::here("analysis", "wp1", "utilities", "checks.R"))
 wp1_common <- read_csv(here::here("output","dataset_wp1_common.csv.gz"))
 
 wp1_main <- merge.fn(2023) %>%
-  clean.fn(as.Date("2023-02-01"), 3) %>%
+  clean.final.fn(as.Date("2023-02-01"), 3) %>%
   mutate(year =  2023)
 
 write.csv(wp1_main, here::here("output", "wp1", "wp1_main.csv"), row.names = FALSE)

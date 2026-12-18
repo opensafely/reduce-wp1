@@ -9,7 +9,7 @@ library('dplyr')
 library('fs')
 
 
-dir_create(here::here("output", "wp1"), recurse = TRUE)
+dir_create(here::here("output", "wp1", "merged"), recurse = TRUE)
 source(here::here("analysis", "wp1", "utilities", "other_functions.R"))
 source(here::here("analysis", "wp1", "utilities", "cleaning.R"))
 source(here::here("analysis", "wp1", "utilities", "checks.R"))
@@ -18,10 +18,16 @@ source(here::here("analysis", "wp1", "utilities", "checks.R"))
 
 wp1_common <- read_csv(here::here("output","dataset_wp1_common.csv.gz"))
 
-# Data file for time series analysis
+# Data files for time series analysis
+for (yr in 2019:2025) {
 
-wp1_2022 <-  merge.fn(2022) %>%
-  clean.fn(as.Date("2022-02-01"), 1) %>%
-  mutate(year =  2022) 
+  wp1 <- merge.fn(yr) %>%
+    mutate(year = yr)
 
-write.csv(wp1_2022, here::here("output", "wp1", "wp1_ts_2022.csv.gz"), row.names = FALSE)
+  write.csv(
+    wp1,
+    here::here("output", "wp1", "merged", 
+               paste0("wp1_ts_merged_", yr, ".csv.gz")),
+    row.names = FALSE
+  )
+}

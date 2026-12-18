@@ -48,12 +48,6 @@ for (yr in years) {
   ts_age_sex <- summarise_hf(df, age_10yrs, sex) %>%
     mutate(subgroup = "By age and sex")
   
-  ts_copd <- summarise_hf(df, copd) %>%
-    mutate(subgroup = "By COPD")
-  
-  ts_copd_stand <- summarise_hf(df, copd, age_10yrs, sex) %>%
-    mutate(subgroup = "By COPD - age/sex std")
-  
   # Combine summaries for this year
   wp1_ts_list[[as.character(yr)]] <- bind_rows(
     ts_all,
@@ -63,9 +57,7 @@ for (yr in years) {
     ts_eth_stand,
     ts_imd,
     ts_imd_stand,
-    ts_age_sex,
-    ts_copd,
-    ts_copd_stand
+    ts_age_sex
   ) %>%
     mutate(year = yr)
   }

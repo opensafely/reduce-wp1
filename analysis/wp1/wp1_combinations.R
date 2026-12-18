@@ -1,23 +1,28 @@
-# Import libraries #
-library('tidyverse')
-library('lubridate')
-library('arrow')
-library('here')
-library('reshape2')
-library('dplyr')
-library('fs')
-library('gtsummary')
-library('gt')
+# Import libraries
+library(tidyverse)
+library(lubridate)
+library(arrow)
+library(here)
+library(reshape2)
+library(dplyr)
+library(fs)
+library(gtsummary)
+library(gt)
 
-
-## Custom functions
 source(here::here("analysis", "wp1", "utilities", "other_functions.R"))
 
-wp1_main <- read_csv(here::here("output","wp1","wp1_main.csv"), show_col_types = FALSE)
+wp1_main <- read_csv(
+  here::here("output", "wp1", "wp1_main.csv"),
+  show_col_types = FALSE
+)
 
 for_combos <- wp1_main %>%
-#  filter(hf_diagnosis_type == "Emergency diagnosis") %>%
   mutate(
+
+    # First HF diagnosis type
+    # Same-day emergency and primary diagnoses classified
+    # as emergency diagnoses
+
     hf_diag_short = case_when(
               ((!is.na(hf_diagnosis_emerg_date) & !is.na(hf_diagnosis_primary_date) &
                   (hf_diagnosis_emerg_date < hf_diagnosis_primary_date)) |
@@ -110,5 +115,3 @@ combos_primary <- rbind(combos_prim_f, combos_prim_m)
 
 write.csv(combos_emerg, here::here("output", "wp1", "wp1_combos_emerg.csv"), row.names = FALSE)
 write.csv(combos_primary, here::here("output", "wp1", "wp1_combos_primary.csv"), row.names = FALSE)
-
-

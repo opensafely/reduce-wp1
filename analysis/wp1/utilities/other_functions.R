@@ -19,25 +19,28 @@ merge.fn <- function(year) {
       relationship = "one-to-one") %>%
     mutate(start_date = as.Date(paste0(year, "-02-01"))) %>%
 
-    # remove people who died before start of cohort, or
-    # with history of HF
+    # remove people who died before start of cohort
     filter(
-      (is.na(death_date) | (death_date > start_date)) &
-      (is.na(hf_exclude_date) | (hf_exclude_date > start_date))
-       )%>%
-    mutate(t2dm = coalesce(first_t2dm_date < start_date, FALSE),
+      (is.na(death_date) | (death_date > start_date)) 
+      #& (is.na(hf_exclude_date) | (hf_exclude_date > start_date))
+       ) %>%
+
+    mutate(
+      t2dm = coalesce(first_t2dm_date < start_date, FALSE),
       copd = coalesce(first_copd_date < start_date, FALSE),
       af = coalesce(first_af_date < start_date, FALSE),
       ihd = coalesce(first_ihd_date < start_date, FALSE),
       ckd = coalesce(first_ckd_date < start_date, FALSE),
-      hypertension = coalesce(first_hypertension_date < start_date, FALSE)) %>%
+      hypertension = coalesce(first_hypertension_date < start_date, FALSE)
+      ) %>%
+
     select(
       -any_of(c(
         "prostate_cancer", "pregnancy", "hrtcocp",
         "first_t2dm_date","first_copd_date","first_af_date","first_ihd_date",
         "first_ckd_date","first_hypertension_date"
       ))
-      )
+    )
 }
 
 
@@ -86,15 +89,32 @@ summarise_hf <- function(data, ...) {
 
 create.table <- function(df) {
 
+  # Create diagnosis-specific, any HF and overall populations
+  df_groups <- bind_rows(
+
+    # Emergency and primary diagnoses separately
+    df %>%
+      filter(hf_diag_short %in% c("emerg", "primary")),
+
+    # Any HF diagnosis
+    df %>%
+      filter(hf_diag_short %in% c("emerg", "primary")) %>%
+      mutate(hf_diag_short = "any"),
+
+    # Full population
+    df %>%
+      mutate(hf_diag_short = "overall")
+  )
+
   # Total population by diagnosis group
-  totals <- df %>%
+  totals <- df_groups %>%
     group_by(hf_diag_short) %>%
     summarise(
       tot = rounding(n()),
       .groups = "drop"
     )
 
-  # Person days by characteristic
+  # Person years by characteristic (full population)
   pyears <- df %>%
     pivot_longer(
       all_of(cat_vars),
@@ -108,7 +128,7 @@ create.table <- function(df) {
     )
 
   # Categorical breakdowns
-  table_cat <- df %>%
+  table_cat <- df_groups %>%
     pivot_longer(
       all_of(cat_vars),
       names_to = "variable",
@@ -135,7 +155,6 @@ create.table <- function(df) {
 
   return(table_cat)
 }
-
 
 create.cont <- function(df){
 

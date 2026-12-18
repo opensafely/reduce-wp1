@@ -33,7 +33,7 @@ for_combos <- wp1_main %>%
           age_group == "45-54 years" | age_group == "55-64 years" ~ "45-64 years",
           age_group == "65-74 years" ~ "65-74 years",
           age_group == "75-84 years" ~ "75-84 years",
-          age_group == "85+ years" ~ "85+ years"
+          age_group == ">=85 years" ~ "85+ years"
          ),
          
          eth_white = coalesce(ethnicity_cat == "White", FALSE),
@@ -49,110 +49,66 @@ for_combos <- wp1_main %>%
          smok_never = coalesce(smoking == "N", FALSE),
          smok_ever = coalesce(smoking == "E", FALSE),
          smok_curr = coalesce(smoking == "S", FALSE),
-         
+         ever_smoker = coalesce(smoking %in% c("S","E"), FALSE),
+    
          imd_lowest = coalesce((imd_quintile == "1 (most deprived)"), FALSE),
          
          mltc = (rowSums(across(c(af, ckd, t2dm, obese, copd, hypertension, ihd))) >= 2)
          )
-#copd <- for_combos %>% subset(copd == TRUE)
 
 factors <- c("imd_lowest", 
              "rural", 
              "non_english_speaking", 
              "smi",
+             "housebound_1yr",
              "substance_abuse_1yr",
              "learndis",
              "hypertension", 
+             "ever_smoker",
              "af", "ihd", "ckd", "t2dm", "copd",
              "eth_nonwhite", 
              "obese")
 
-combos_emerg_f <- for_combos %>%
-  filter(sex == "female") %>%
-  group_by(age_group2,  across(all_of(factors))) %>%
-  summarise(pop = rounding(n()),
-            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
-            numerator = rounding(sum(hf_diag_short == "emerg", na.rm = TRUE)),
-            .groups = "drop") %>% 
-  filter(numerator > 100) %>%
-  rowwise() %>%
-  mutate(
-    factor_names = paste(
-      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
-      collapse = ", "
-    )
-  ) %>%
-  ungroup() %>%
-  mutate(
-  rate_ptime = numerator / pyears * 1000,
-  rate_per_1000 = numerator / pop * 1000
-  ) 
-  
-combos_emerg_m <- for_combos %>%
-  filter(sex == "male") %>%
-  group_by(age_group2, sex, across(all_of(factors))) %>%
-  summarise(pop = rounding(n()),
-            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
-            numerator = rounding(sum(hf_diag_short == "emerg", na.rm = TRUE)),
-            .groups = "drop") %>% 
-  filter(numerator > 100) %>%
-  rowwise() %>%
-  mutate(
-    factor_names = paste(
-      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
-      collapse = ", "
-    )
-  ) %>%
-  ungroup() %>%
-  mutate(
-  rate_ptime = numerator / pyears * 1000,
-  rate_per_1000 = numerator / pop * 1000
-  ) 
+factor_pairs <- combn(factors, 2, simplify = FALSE)
 
-combos_prim_f <- for_combos %>%
-  filter(sex == "female") %>%
-  group_by(age_group2, sex, across(all_of(factors))) %>%
-  summarise(pop = rounding(n()),
-            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
-            numerator = rounding(sum(hf_diag_short == "prim", na.rm = TRUE)),
-            .groups = "drop") %>% 
-  filter(numerator > 100) %>%
-  rowwise() %>%
-  mutate(
-    factor_names = paste(
-      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
-      collapse = ", "
-    )
-  ) %>%
-  ungroup() %>%
-  mutate(
-  rate_ptime = numerator / pyears * 1000,
-  rate_per_1000 = numerator / pop * 1000
-  ) 
+get_combos <- function(data, sex_filter, diag_type) {
 
-combos_prim_m <- for_combos %>%
-  filter(sex == "male") %>%
-  group_by(age_group2, sex, across(all_of(factors))) %>%
-  summarise(pop = rounding(n()),
-            pyears =  rounding(sum(person_years, na.rm = TRUE)), 
-            numerator = rounding(sum(hf_diag_short == "prim", na.rm = TRUE)),
-            .groups = "drop") %>% 
-  filter(numerator > 100) %>%
-  rowwise() %>%
-  mutate(
-    factor_names = paste(
-      factors[which(unlist(pick(all_of(factors))) %in% TRUE)],
-      collapse = ", "
-    )
-  ) %>%
-  ungroup() %>%
-  mutate(
-    rate_ptime = numerator / pyears * 1000,
-    rate_per_1000 = numerator / pop * 1000
-  ) 
+  purrr::map_dfr(factor_pairs, function(pair) {
 
-write.csv(combos_emerg_f, here::here("output", "wp1", "wp1_combos_emerg_f.csv"), row.names = FALSE)
-write.csv(combos_prim_f, here::here("output", "wp1", "wp1_combos_prim_f.csv"), row.names = FALSE)
-write.csv(combos_emerg_m, here::here("output", "wp1", "wp1_combos_emerg_m.csv"), row.names = FALSE)
-write.csv(combos_prim_m, here::here("output", "wp1", "wp1_combos_prim_m.csv"), row.names = FALSE)
+    data %>%
+      filter(
+        sex == sex_filter,
+        if_all(all_of(pair), ~ .x == TRUE)
+      ) %>%
+      group_by(age_group2, sex) %>%
+      summarise(
+        pop = rounding(n()),
+        pyears = rounding(sum(person_years, na.rm = TRUE)),
+        numerator = rounding(sum(hf_diag_short == diag_type, 
+                                 na.rm = TRUE)),
+        .groups = "drop"
+      ) %>%
+    # filter(numerator > 100) %>%
+      mutate(
+        factor1 = pair[1],
+        factor2 = pair[2],
+        #factor_names = paste(pair, collapse = ", "),
+        rate_pyears = numerator / pyears * 1000,
+        rate_per_1000 = numerator / pop * 1000
+      )
+  })
+}
+
+combos_emerg_f <- get_combos(for_combos, "female", "emerg")
+combos_emerg_m <- get_combos(for_combos, "male", "emerg")
+
+combos_prim_f <- get_combos(for_combos, "female", "primary")
+combos_prim_m <- get_combos(for_combos, "male", "primary")
+
+combos_emerg <- rbind(combos_emerg_f, combos_emerg_m)
+combos_primary <- rbind(combos_prim_f, combos_prim_m)
+
+write.csv(combos_emerg, here::here("output", "wp1", "wp1_combos_emerg.csv"), row.names = FALSE)
+write.csv(combos_primary, here::here("output", "wp1", "wp1_combos_primary.csv"), row.names = FALSE)
+
 
